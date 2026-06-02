@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS - Student Attendance</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <nav class="sidebar">
+            <h3>SMS Admin</h3>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="index.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="view-students.html"><i class="fas fa-users"></i> View Students</a></li>
+                <li><a href="attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h2>Daily Attendance Management</h2>
+                <p id="todayDate" style="font-weight: bold; color: #34495e; margin-top: 5px;"></p>
+            </header>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                    </tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button onclick="submitAttendance()" class="btn" style="width: 200px;">Submit Attendance</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = "login.html";
+        }
+
+        window.onload = function() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('todayDate').innerText = "Date: " + new Date().toLocaleDateString(undefined, options);
+            loadAttendanceTable();
+        };
+
+        function logout() {
+            if(confirm("Are you sure you want to logout?")) {
+                sessionStorage.removeItem('isLoggedIn');
+                window.location.href = "login.html";
+            }
+        }
+
+        function loadAttendanceTable() {
+            const tableBody = document.getElementById('attendanceTableBody');
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+
+            tableBody.innerHTML = "";
+
+            if(students.length === 0) {
+                tableBody.innerHTML = "<tr><td colspan='3' style='text-align:center;'>No students registered yet.</td></tr>";
+                return;
+            }
+
+            students.forEach((student, index) => {
+                const row = `
+                    <tr>
+                        <td><strong>${student.name}</strong></td>
+                        <td>${student.course}</td>
+                        <td>
+                            <select id="attendance-${index}" style="padding: 8px; border-radius: 6px; border: 1px solid #ddd; width: 100%; background: #fff; outline: none;">
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Late">Late</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        function submitAttendance() {
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+            let attendanceHistory = JSON.parse(localStorage.getItem('attendanceHistory')) || [];
+            const today = new Date().toISOString().split('T')[0];
+            
+            let dailyRecords = {
+                date: today,
+                records: []
+            };
+
+            students.forEach((student, index) => {
+                const status = document.getElementById(`attendance-${index}`).value;
+                dailyRecords.records.push({
+                    name: student.name,
+                    status: status
+                });
+            });
+
+            const existingIndex = attendanceHistory.findIndex(entry => entry.date === today);
+            if (existingIndex !== -1) {
+                attendanceHistory[existingIndex] = dailyRecords;
+            } else {
+                attendanceHistory.push(dailyRecords);
+            }
+
+            localStorage.setItem('attendanceHistory', JSON.stringify(attendanceHistory));
+            alert("Attendance for today has been recorded successfully!");
+            window.location.href = "dashboard.html";
+        }
+    </script>
+</body>
+</html>

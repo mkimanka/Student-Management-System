@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS - Register Student</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <nav class="sidebar">
+            <h3>SMS Admin</h3>
+            <ul>
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="add-student.html"><i class="fas fa-user-plus"></i> Add Student</a></li>
+                <li><a href="view-students.html"><i class="fas fa-users"></i> View Students</a></li>
+                <li><a href="attendance.html"><i class="fas fa-calendar-check"></i> Attendance</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header>
+                <h2>Add New Student</h2>
+            </header>
+
+            <div class="table-container" style="max-width: 600px;">
+                <form id="registrationForm">
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Full Name</label>
+                        <input type="text" id="stuName" placeholder="Enter full name" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Email Address</label>
+                        <input type="email" id="stuEmail" placeholder="Enter email address" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Phone Number</label>
+                        <input type="text" id="stuPhone" placeholder="Enter phone number" required style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Select Course</label>
+                        <select id="stuCourse" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; outline: none; background: #fff;">
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Network Engineering">Network Engineering</option>
+                            <option value="Business Management">Business Management</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Register Student</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = "login.html";
+        }
+
+        function logout() {
+            if(confirm("Are you sure you want to logout?")) {
+                sessionStorage.removeItem('isLoggedIn');
+                window.location.href = "login.html";
+            }
+        }
+
+        // --- CONNECTING TO NODE.JS BACKEND ---
+        document.getElementById('registrationForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+
+            // Get form data using your exact IDs
+            const name = document.getElementById('stuName').value;
+            const email = document.getElementById('stuEmail').value;
+            const course = document.getElementById('stuCourse').value;
+
+            try {
+                // Send data to Node.js Backend API
+                const response = await fetch('http://localhost:5000/api/students', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, course })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("Student Registered Successfully in Database! 🎉");
+                    window.location.href = "dashboard.html"; 
+                } else {
+                    alert("Error: " + data.error);
+                }
+
+            } catch (error) {
+                console.error('Error connecting to backend:', error);
+                alert("Cannot connect to the backend server! Make sure your Node server is running.");
+            }
+        });
+    </script>
+</body>
+</html>
